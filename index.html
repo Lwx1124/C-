@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年度计划甘特图</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 150px;
+            margin: 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        #gantt-chart {
+            width: 100%;
+            height: 600px;
+            margin-top: 20px;
+        }
+        
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 15px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+        
+        .milestone-marker {
+            width: 12px;
+            height: 12px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .table-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .table-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .data-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .data-table th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-table .col-project {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 120px;
+        }
+        
+        .data-table .col-stage {
+            font-weight: 600;
+            color: #764ba2;
+            min-width: 60px;
+        }
+        
+        .data-table .col-key-node {
+            min-width: 180px;
+        }
+        
+        .data-table .col-detail {
+            min-width: 250px;
+            line-height: 1.6;
+        }
+        
+        .data-table .col-time {
+            min-width: 110px;
+            color: #888;
+        }
+        
+        .data-table .col-kpi {
+            min-width: 200px;
+            color: #666;
+        }
+        
+        @media (max-width: 1200px) {
+            .data-table {
+                font-size: 12px;
+            }
+            .data-table th,
+            .data-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 2026年度计划甘特图</h1>
+        <p class="subtitle">全年项目时间轴可视化</p>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number">5</div>
+                <div class="label">项目总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">365</div>
+                <div class="label">总时长（天）</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">15</div>
+                <div class="label">里程碑数</div>
+            </div>
+        </div>
+        
+        <div id="gantt-chart"></div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #667eea;"></div>
+                <span>项目时间线</span>
+            </div>
+            <div class="legend-item">
+                <span class="milestone-marker"></span>
+                <span>关键里程碑</span>
+            </div>
+        </div>
+        
+        <div class="table-section">
+            <h2 class="table-title">📋 项目详细计划表</h2>
+            <div style="overflow-x: auto;">
+                <table class="data-table" id="detail-table">
+                    <thead>
+                        <tr>
+                            <th>项目</th>
+                            <th>阶段</th>
+                            <th>关键节点</th>
+                            <th>详细说明</th>
+                            <th>时间节点</th>
+                            <th>阶段KPI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- 表格数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>生成时间: 2026-01-16 21:06:13</p>
+        </div>
+    </div>
+    
+    <script>
+        // 任务数据
+        const tasksData = [
+        {
+                "id": 0,
+                "name": "教师团队优化",
+                "start": "2026-02-15",
+                "end": "2026-06-30",
+                "milestones": [
+                        {
+                                "date": "2026-02-15",
+                                "desc": "所有老师完成"
+                        },
+                        {
+                                "date": "2026-03-30",
+                                "desc": "3位老师淘汰"
+                        },
+                        {
+                                "date": "2026-03-30",
+                                "desc": "2位金牌讲师"
+                        },
+                        {
+                                "date": "2026-04-30",
+                                "desc": "优质服务内容产出"
+                        },
+                        {
+                                "date": "2026-05-15",
+                                "desc": "《教学服务SOP优化》"
+                        },
+                        {
+                                "date": "2026-06-30",
+                                "desc": "3位老师淘汰"
+                        }
+                ]
+        },
+        {
+                "id": 1,
+                "name": "教研课件",
+                "start": "2026-03-31",
+                "end": "2026-06-30",
+                "milestones": [
+                        {
+                                "date": "2026-03-31",
+                                "desc": "100%节次完成标注"
+                        },
+                        {
+                                "date": "2026-04-30",
+                                "desc": "C1A/C2A整体作业提交率年内达到≥65%"
+                        },
+                        {
+                                "date": "2026-06-30",
+                                "desc": "100%完成所有内容"
+                        }
+                ]
+        },
+        {
+                "id": 2,
+                "name": "教学&&CC",
+                "start": "2026-03-31",
+                "end": "2026-04-30",
+                "milestones": [
+                        {
+                                "date": "2026-03-31",
+                                "desc": "《教学&C端口沟通话术》资料包"
+                        }
+                ]
+        },
+        {
+                "id": 3,
+                "name": "AI产品功能",
+                "start": "2026-05-31",
+                "end": "2026-09-30",
+                "milestones": [
+                        {
+                                "date": "2026-05-31",
+                                "desc": "完成《AI批改与学习建议》"
+                        },
+                        {
+                                "date": "2026-06-30",
+                                "desc": "内测覆盖至少3-5位老师、2-3个班级"
+                        },
+                        {
+                                "date": "2026-07-30",
+                                "desc": "内测学生使用率≥30%"
+                        },
+                        {
+                                "date": "2026-09-30",
+                                "desc": "AI可覆盖≥70%基础题; 教师批改时间下降40%-50%"
+                        }
+                ]
+        },
+        {
+                "id": 4,
+                "name": "赛考",
+                "start": "2026-07-30",
+                "end": "2026-08-29",
+                "milestones": [
+                        {
+                                "date": "2026-07-30",
+                                "desc": "《新版暑期集训课程》"
+                        }
+                ]
+        }
+];
+        
+        // 准备甘特图数据
+        const ganttData = [];
+        const colors = [
+            '#667eea', '#764ba2', '#f093fb', '#4facfe', 
+            '#00f2fe', '#43e97b', '#fa709a', '#fee140',
+            '#30cfd0', '#330867', '#a8edea', '#fed6e3'
+        ];
+        
+        tasksData.forEach((task, index) => {
+            // 主任务条
+            ganttData.push({
+                x: [task.start, task.end],
+                y: [task.name, task.name],
+                mode: 'lines+markers',
+                type: 'scatter',
+                name: task.name,
+                line: {
+                    color: colors[index % colors.length],
+                    width: 30
+                },
+                marker: {
+                    size: 0
+                },
+                showlegend: false,
+                hovertemplate: '<b>' + task.name + '</b><br>' +
+                              '开始: ' + task.start + '<br>' +
+                              '结束: ' + task.end + '<extra></extra>'
+            });
+            
+            // 里程碑
+            task.milestones.forEach(milestone => {
+                ganttData.push({
+                    x: [milestone.date],
+                    y: [task.name],
+                    mode: 'markers',
+                    type: 'scatter',
+                    name: milestone.desc,
+                    marker: {
+                        symbol: 'diamond',
+                        size: 15,
+                        color: 'white',
+                        line: {
+                            color: colors[index % colors.length],
+                            width: 3
+                        }
+                    },
+                    showlegend: false,
+                    hovertemplate: '<b>里程碑</b><br>' +
+                                  '日期: ' + milestone.date + '<br>' +
+                                  '说明: ' + milestone.desc + '<extra></extra>'
+                });
+            });
+        });
+        
+        // 设置布局
+        const layout = {
+            title: {
+                text: '',
+                font: { size: 20 }
+            },
+            xaxis: {
+                title: '时间',
+                type: 'date',
+                range: ['2026-01-01', '2026-12-31'],
+                showgrid: true,
+                gridcolor: 'rgba(128,128,128,0.2)',
+                tickformat: '%Y-%m',
+                dtick: 'M1'
+            },
+            yaxis: {
+                title: '项目',
+                autorange: 'reversed',
+                showgrid: true,
+                gridcolor: 'rgba(128,128,128,0.1)'
+            },
+            height: 600,
+            margin: {
+                l: 200,
+                r: 50,
+                t: 20,
+                b: 80
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            hovermode: 'closest'
+        };
+        
+        // 绘制图表
+        Plotly.newPlot('gantt-chart', ganttData, layout, {
+            responsive: true,
+            displayModeBar: true,
+            modeBarButtonsToRemove: ['pan2d', 'lasso2d'],
+            displaylogo: false
+        });
+        
+        // 添加季度分隔线
+        const quarters = [
+            { date: '2026-01-01', label: 'Q1' },
+            { date: '2026-04-01', label: 'Q2' },
+            { date: '2026-07-01', label: 'Q3' },
+            { date: '2026-10-01', label: 'Q4' }
+        ];
+        
+        quarters.forEach(quarter => {
+            const update = {
+                shapes: [{
+                    type: 'line',
+                    xref: 'x',
+                    yref: 'paper',
+                    x0: quarter.date,
+                    x1: quarter.date,
+                    y0: 0,
+                    y1: 1,
+                    line: {
+                        color: 'rgba(128,128,128,0.3)',
+                        width: 1,
+                        dash: 'dash'
+                    }
+                }]
+            };
+            Plotly.relayout('gantt-chart', update);
+        });
+        
+        // 表格数据
+        const tableData = [
+            {
+                "项目": "教师团队优化",
+                "阶段": "T01",
+                "关键节点": "C++教师年度教学复盘与规划",
+                "详细说明": "针对25年数据进行年终复盘，对26年数据进行规划",
+                "时间节点": "2026-02-15",
+                "阶段KPI": "所有老师完成"
+            },
+            {
+                "项目": "教师团队优化",
+                "阶段": "T02",
+                "关键节点": "第一批教师结构优化（15%-20%）",
+                "详细说明": "预计淘汰3位老师，外部招聘填补",
+                "时间节点": "2026-03-30",
+                "阶段KPI": "3位老师淘汰"
+            },
+            {
+                "项目": "教师团队优化",
+                "阶段": "T03",
+                "关键节点": "第二批教师结构优化（累计40%）",
+                "详细说明": "预计淘汰3位老师，外部招聘填补",
+                "时间节点": "2026-06-30",
+                "阶段KPI": "3位老师淘汰"
+            },
+            {
+                "项目": "教师团队优化",
+                "阶段": "T04",
+                "关键节点": "金牌老师评选",
+                "详细说明": "从新签，续费，服务，赛考综合维度产生第一批金牌讲师2人",
+                "时间节点": "2026-03-30",
+                "阶段KPI": "2位金牌讲师"
+            },
+            {
+                "项目": "教师团队优化",
+                "阶段": "T05",
+                "关键节点": "金牌老师产出内容",
+                "详细说明": "金牌讲师沉淀其上课节奏、续费话术、赛考打法",
+                "时间节点": "2026-04-30",
+                "阶段KPI": "优质服务内容产出"
+            },
+            {
+                "项目": "教师团队优化",
+                "阶段": "T06",
+                "关键节点": "教学服务SOP优化",
+                "详细说明": "1. 根据金牌讲师的产出赋能sop<br>2. 作业粘性质检强度加大，三节课质检一次至少",
+                "时间节点": "2026-05-15",
+                "阶段KPI": "《教学服务SOP优化》"
+            },
+            {
+                "项目": "教研课件",
+                "阶段": "C01",
+                "关键节点": "C1A/C2A每节课GESP与赛考考点标记",
+                "详细说明": "为每节课标注对应GESP等级与考纲知识点",
+                "时间节点": "2026-03-31",
+                "阶段KPI": "100%节次完成标注"
+            },
+            {
+                "项目": "教研课件",
+                "阶段": "C02",
+                "关键节点": "C1A/C2A/C3A作业难度降级",
+                "详细说明": "1.拉取作业提交情况,对于过难知识点进行调整<br>2.老师主观进行作业点评，对部分超纲或者过难题目降低难度",
+                "时间节点": "2026-04-30",
+                "阶段KPI": "C1A/C2A整体作业提交率年内达到≥65%"
+            },
+            {
+                "项目": "教研课件",
+                "阶段": "C03",
+                "关键节点": "C3A/C4A算法课件优化",
+                "详细说明": "1.部分C3课次难度过大，题目过多，讲解逻辑不通顺，需要降低难度<br>2.C4A开始每节课需要配置相应的教研讲解视频方便老师备课",
+                "时间节点": "2026-06-30",
+                "阶段KPI": "100%完成所有内容"
+            },
+            {
+                "项目": "教学&&CC",
+                "阶段": "B01",
+                "关键节点": "产出不同分层沟通话术。",
+                "详细说明": "精细化用户分层：对高分学员、潜力学员、困难学员设计不同的沟通话术。",
+                "时间节点": "2026-03-31",
+                "阶段KPI": "《教学&C端口沟通话术》资料包"
+            },
+            {
+                "项目": "赛考",
+                "阶段": "S01",
+                "关键节点": "GESP等级考试集训优化",
+                "详细说明": "1. 配套资料AI课程需要更新<br>2. 录播课程需要涉及所有知识点内容",
+                "时间节点": "2026-4-31",
+                "阶段KPI": "GESP1级考过率>70.2级等考通过率大于60"
+            },
+            {
+                "项目": "赛考",
+                "阶段": "S02",
+                "关键节点": "新版暑期集训课程",
+                "详细说明": "2025年CSP集训课纲混乱，2026年需要重新进行设计",
+                "时间节点": "2026-07-30",
+                "阶段KPI": "《新版暑期集训课程》"
+            },
+            {
+                "项目": "AI产品功能",
+                "阶段": "A01",
+                "关键节点": "AI批改与学习建议产品需求文档",
+                "详细说明": "明确代码批改、错误提示、逻辑建议与个性化学习建议等核心功能",
+                "时间节点": "2026-05-31",
+                "阶段KPI": "完成《AI批改与学习建议》"
+            },
+            {
+                "项目": "AI产品功能",
+                "阶段": "A02",
+                "关键节点": "AI代码批改",
+                "详细说明": "覆盖主流C++基础语法与常见错误,在少量班级与老师中试用",
+                "时间节点": "2026-06-30",
+                "阶段KPI": "内测覆盖至少3-5位老师、2-3个班级"
+            },
+            {
+                "项目": "AI产品功能",
+                "阶段": "A03",
+                "关键节点": "AI学习建议",
+                "详细说明": "基于作业错题生成知识点建议及练习题推荐",
+                "时间节点": "2026-07-30",
+                "阶段KPI": "内测学生使用率≥30%"
+            },
+            {
+                "项目": "AI产品功能",
+                "阶段": "A04",
+                "关键节点": "课件与作业与AI批改系统规则联动",
+                "详细说明": "将题目结构与标签接入AI,支持自动批改与个性化建议",
+                "时间节点": "2026-09-30",
+                "阶段KPI": "AI可覆盖≥70%基础题; 教师批改时间下降40%-50%"
+            }
+        ];
+        
+        // 生成表格
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            // 计算每个项目的行数，用于rowspan
+            const projectRowCounts = {};
+            tableData.forEach(row => {
+                projectRowCounts[row.项目] = (projectRowCounts[row.项目] || 0) + 1;
+            });
+            
+            let currentProject = '';
+            let projectRowSpan = 0;
+            
+            tableData.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                
+                // 项目列 - 如果项目改变，计算rowspan
+                if (currentProject !== row.项目) {
+                    currentProject = row.项目;
+                    projectRowSpan = projectRowCounts[row.项目];
+                }
+                
+                const projectCell = document.createElement('td');
+                projectCell.className = 'col-project';
+                if (index === 0 || tableData[index - 1].项目 !== row.项目) {
+                    projectCell.textContent = row.项目;
+                    projectCell.setAttribute('rowspan', projectRowSpan);
+                    projectCell.style.verticalAlign = 'middle';
+                }
+                // 如果项目相同，不添加项目单元格（已由rowspan处理）
+                if (index === 0 || tableData[index - 1].项目 !== row.项目) {
+                    tr.appendChild(projectCell);
+                }
+                
+                // 阶段
+                const stageCell = document.createElement('td');
+                stageCell.className = 'col-stage';
+                stageCell.textContent = row.阶段;
+                tr.appendChild(stageCell);
+                
+                // 关键节点
+                const keyNodeCell = document.createElement('td');
+                keyNodeCell.className = 'col-key-node';
+                keyNodeCell.textContent = row.关键节点;
+                tr.appendChild(keyNodeCell);
+                
+                // 详细说明 - 支持HTML格式
+                const detailCell = document.createElement('td');
+                detailCell.className = 'col-detail';
+                detailCell.innerHTML = row.详细说明;
+                tr.appendChild(detailCell);
+                
+                // 时间节点
+                const timeCell = document.createElement('td');
+                timeCell.className = 'col-time';
+                timeCell.textContent = row.时间节点;
+                tr.appendChild(timeCell);
+                
+                // 阶段KPI
+                const kpiCell = document.createElement('td');
+                kpiCell.className = 'col-kpi';
+                kpiCell.textContent = row.阶段KPI;
+                tr.appendChild(kpiCell);
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // 页面加载完成后渲染表格
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable();
+        });
+    </script>
+</body>
+</html>
